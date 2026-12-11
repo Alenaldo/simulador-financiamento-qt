@@ -5,6 +5,7 @@
 class QComboBox;
 class QDoubleSpinBox;
 class QLabel;
+class QPushButton;
 class QSpinBox;
 class QTableView;
 class TabelaModel;
@@ -17,6 +18,7 @@ public:
 
 private slots:
     void recalcular();
+    void exportarCsv();
 
 private:
     QDoubleSpinBox* valor_;
@@ -25,6 +27,7 @@ private:
     QComboBox* sistema_;
     QLabel* resumo_;
     QLabel* comparacao_;
+    QPushButton* exportar_;
     QTableView* tabela_;
     TabelaModel* model_;
 };

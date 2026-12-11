@@ -14,6 +14,7 @@ Aplicativo desktop em **C++ com Qt Widgets** que monta a tabela de amortização
 - Mostra total pago, total de juros, primeira e última parcela.
 - Compara SAC e Price e mostra quanto de juros um economiza sobre o outro.
 - Recalcula na hora, a cada alteração nos campos.
+- Exporta a tabela em CSV, pronta para abrir no Excel (separador `;`, vírgula decimal e UTF-8 com BOM).
 
 | Sistema | Amortização | Prestação |
 |---|---|---|

@@ -50,3 +50,18 @@ QString TabelaModel::formatarReais(financiamento::Centavos valor) {
     static const QLocale brasil(QLocale::Portuguese, QLocale::Brazil);
     return QStringLiteral("R$ ") + brasil.toString(static_cast<double>(valor) / 100.0, 'f', 2);
 }
+
+QString TabelaModel::paraCsv() const {
+    static const QLocale brasil(QLocale::Portuguese, QLocale::Brazil);
+    const auto numero = [](financiamento::Centavos v) { return brasil.toString(static_cast<double>(v) / 100.0, 'f', 2); };
+    const auto semMilhar = [&](financiamento::Centavos v) { return numero(v).remove(QLatin1Char('.')); };
+
+    QString csv = QStringLiteral("Mês;Prestação;Juros;Amortização;Saldo devedor\n");
+    for (const auto& p : parcelas_) {
+        csv += QStringLiteral("%1;%2;%3;%4;%5\n")
+                   .arg(p.numero)
+                   .arg(semMilhar(p.prestacao), semMilhar(p.juros), semMilhar(p.amortizacao),
+                        semMilhar(p.saldoDevedor));
+    }
+    return csv;
+}

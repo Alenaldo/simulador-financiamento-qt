@@ -23,6 +23,9 @@ public:
 
     static QString formatarReais(financiamento::Centavos valor);
 
+    // Tabela em CSV no padrão do Excel brasileiro: separador ';' e vírgula decimal, sem "R$".
+    QString paraCsv() const;
+
 private:
     std::vector<financiamento::Parcela> parcelas_;
 };

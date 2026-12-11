@@ -2,6 +2,10 @@
 
 #include <QComboBox>
 #include <QDoubleSpinBox>
+#include <QFile>
+#include <QFileDialog>
+#include <QMessageBox>
+#include <QPushButton>
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
@@ -26,6 +30,7 @@ JanelaPrincipal::JanelaPrincipal(QWidget* parent)
       sistema_(new QComboBox),
       resumo_(new QLabel),
       comparacao_(new QLabel),
+      exportar_(new QPushButton(tr("Exportar CSV..."))),
       tabela_(new QTableView),
       model_(new TabelaModel(this)) {
     setWindowTitle(tr("Simulador de Financiamento"));
@@ -65,6 +70,7 @@ JanelaPrincipal::JanelaPrincipal(QWidget* parent)
     painelResumo->addWidget(resumo_);
     painelResumo->addWidget(comparacao_);
     painelResumo->addStretch();
+    painelResumo->addWidget(exportar_, 0, Qt::AlignRight);
     auto* caixaResumo = new QGroupBox(tr("Resumo"));
     caixaResumo->setLayout(painelResumo);
 
@@ -88,6 +94,8 @@ JanelaPrincipal::JanelaPrincipal(QWidget* parent)
     connect(taxa_, qOverload<double>(&QDoubleSpinBox::valueChanged), this, &JanelaPrincipal::recalcular);
     connect(meses_, qOverload<int>(&QSpinBox::valueChanged), this, &JanelaPrincipal::recalcular);
     connect(sistema_, qOverload<int>(&QComboBox::currentIndexChanged), this, &JanelaPrincipal::recalcular);
+
+    connect(exportar_, &QPushButton::clicked, this, &JanelaPrincipal::exportarCsv);
 
     resize(900, 640);
     recalcular();
@@ -122,4 +130,19 @@ void JanelaPrincipal::recalcular() {
         resumo_->setText(tr("Dados inválidos: %1").arg(QString::fromUtf8(e.what())));
         comparacao_->clear();
     }
+}
+
+void JanelaPrincipal::exportarCsv() {
+    const QString caminho = QFileDialog::getSaveFileName(this, tr("Exportar tabela"), QStringLiteral("financiamento.csv"),
+                                                         tr("Planilha CSV (*.csv)"));
+    if (caminho.isEmpty()) return;
+
+    QFile arquivo(caminho);
+    if (!arquivo.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        QMessageBox::warning(this, tr("Exportar tabela"), tr("Não foi possível salvar: %1").arg(arquivo.errorString()));
+        return;
+    }
+    // O BOM faz o Excel reconhecer o arquivo como UTF-8 e mostrar os acentos certos.
+    arquivo.write("\xEF\xBB\xBF");
+    arquivo.write(model_->paraCsv().toUtf8());
 }

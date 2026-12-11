@@ -95,6 +95,17 @@ private slots:
         QCOMPARE(model.headerData(TabelaModel::Saldo, Qt::Horizontal).toString(), QStringLiteral("Saldo devedor"));
     }
 
+    void exportaCsv() {
+        TabelaModel model;
+        model.definirParcelas(financiamento::calcular(Sistema::Sac, 1'200'000, 0.01, 12));
+
+        const QStringList linhas = model.paraCsv().split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+        QCOMPARE(linhas.size(), 13);
+        QCOMPARE(linhas[0], QStringLiteral("Mês;Prestação;Juros;Amortização;Saldo devedor"));
+        QCOMPARE(linhas[1], QStringLiteral("1;1120,00;120,00;1000,00;11000,00"));
+        QCOMPARE(linhas[12], QStringLiteral("12;1010,00;10,00;1000,00;0,00"));
+    }
+
     void formataReais() {
         QCOMPARE(TabelaModel::formatarReais(123'456'789), QStringLiteral("R$ 1.234.567,89"));
         QCOMPARE(TabelaModel::formatarReais(5), QStringLiteral("R$ 0,05"));

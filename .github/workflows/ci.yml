@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        qt: [qtbase5-dev, qt6-base-dev]
+    name: ${{ matrix.qt }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Qt
+        run: sudo apt-get update && sudo apt-get install -y ${{ matrix.qt }} ninja-build
+      - name: Configurar
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - name: Compilar
+        run: cmake --build build
+      - name: Testes unitários
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: ctest --test-dir build --output-on-failure
